@@ -34,8 +34,8 @@ class TTT_API AShooterCharacter : public ATTTCharacter, public IShooterWeaponHol
 
 protected:
 	
-	//Armour Component
-	UPROPERTY(VisibleAnywhere, BlueprintReadWrite)
+	/** Reduces incoming damage before it reaches the HealthComponent. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components")
 	TObjectPtr<UShooterArmourComponent> _ArmourComponent;
 
 	/** Fire weapon input action */
@@ -93,6 +93,7 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AShooterWeapon> CurrentWeapon;
 
+	/** Seconds after death before the character is destroyed and the controller respawns. */
 	UPROPERTY(EditAnywhere, Category ="Destruction", meta = (ClampMin = 0, ClampMax = 10, Units = "s"))
 	float RespawnTime = 5.0f;
 

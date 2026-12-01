@@ -19,6 +19,7 @@
 #include "TTTCharacter.h"
 #include "HealthComponent.h"
 #include "FeedbackComponent.h"
+#include "ShooterCharacter.h"
 
 #if WITH_AUTOMATION_TESTS && WITH_METADATA
 
@@ -32,7 +33,8 @@ namespace TTTDesignerTest
 			AShieldPickup::StaticClass(), ACollectiblePickup::StaticClass(), AEnemyCharacter::StaticClass(),
 			ATestAIController::StaticClass(), UShooterArmourComponent::StaticClass(),
 			AShooterNPCSpawner::StaticClass(), UBTTask_Shoot::StaticClass(), AShooterProjectile::StaticClass(),
-			ATTTCharacter::StaticClass(), UHealthComponent::StaticClass(), UFeedbackComponent::StaticClass()
+			ATTTCharacter::StaticClass(), UHealthComponent::StaticClass(), UFeedbackComponent::StaticClass(),
+			AShooterCharacter::StaticClass()
 		};
 	}
 
