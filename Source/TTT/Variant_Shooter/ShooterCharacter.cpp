@@ -13,6 +13,7 @@
 #include "Camera/CameraComponent.h"
 #include "TimerManager.h"
 #include "HealthComponent.h"
+#include "ShooterArmourComponent.h"
 
 AShooterCharacter::AShooterCharacter()
 {

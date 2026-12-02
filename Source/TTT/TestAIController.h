@@ -1,10 +1,9 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿// AI controller for AEnemyCharacter: sight perception writes the Blackboard, the Behaviour Tree acts on it.
 
 #pragma once
 
 #include "CoreMinimal.h"
 #include "AIController.h"
-#include "Perception/AIPerceptionComponent.h"
 #include "Perception/AIPerceptionTypes.h"
 #include "TestAIController.generated.h"
 
@@ -12,21 +11,29 @@ class UAIPerceptionComponent;
 class UAISenseConfig_Sight;
 class UBehaviorTree;
 
+/**
+ * Sees the player with AIPerception (Sight) and stores it in the Blackboard key TargetActor.
+ * The Behaviour Tree reads that key to chase and shoot; this controller never moves the pawn itself.
+ */
 UCLASS()
 class TTT_API ATestAIController : public AAIController
 {
 	GENERATED_BODY()
 
 public:
-	
-	
-	// Sets default values for this actor's properties
 	ATestAIController();
 
+	/** Perception callback: writes/clears the Blackboard's TargetActor. Public so automation tests can drive it. */
+	UFUNCTION()
+	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
+
 protected:
-	// Called when the game starts or when spawned
+	// Applies the designer's sight values before the perception component starts sensing
+	virtual void BeginPlay() override;
+
+	// Starts the Behaviour Tree on the possessed enemy
 	virtual void OnPossess(APawn* InPawn) override;
-	
+
 	/** Lets the enemy see the player (sight radius and angle are set in C++). */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AI")
 	TObjectPtr<UAIPerceptionComponent> AIPerceptionComp;
@@ -54,12 +61,4 @@ protected:
 	/** Half-angle of the enemy's view cone: 90 means it sees everything in front of it (180 degrees total). */
 	UPROPERTY(EditDefaultsOnly, Category = "AI|Sight", meta = (ClampMin = 0, ClampMax = 180, Units = "deg"))
 	float SightAngleDegrees = 90.0f;
-
-	// Applies the designer's sight values before the perception component starts sensing
-	virtual void BeginPlay() override;
-
-public:
-	/** Perception callback: writes/clears the Blackboard's TargetActor. Public so automation tests can drive it. */
-	UFUNCTION()
-	void OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus);
 };

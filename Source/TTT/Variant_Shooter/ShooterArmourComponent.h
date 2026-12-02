@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Armour that soaks up part of incoming damage before it reaches health; refilled by shield pickups.
 
 #pragma once
 
@@ -8,26 +8,29 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FArmourChangedDelegate, float, CurrentArmour, float, MaxArmour);
 
-UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+/**
+ * Holds an actor's armour. The owner passes incoming damage through MitigateDamage()
+ * and applies only what is returned to its health.
+ */
+UCLASS(ClassGroup = (TTT), meta = (BlueprintSpawnableComponent))
 class TTT_API UShooterArmourComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this component's properties
 	UShooterArmourComponent();
-	
-	
-	
+
 	/** Fired whenever armour changes (damage or pickup). Bind this in the HUD to update the armour bar. */
 	UPROPERTY(BlueprintAssignable, Category = "Armour|Events")
 	FArmourChangedDelegate OnArmourChanged;
-	
+
+	/** Absorbs part of IncomingDamage with armour and returns the damage left over for health. */
 	UFUNCTION(BlueprintCallable, Category = "Armour")
-	float MitigateDamage(float incomingDamage);
-	
+	float MitigateDamage(float IncomingDamage);
+
+	/** Adds armour, clamped to MaxArmour. */
 	UFUNCTION(BlueprintCallable, Category = "Armour")
-	void AddArmour(float amount);
+	void AddArmour(float Amount);
 
 	UFUNCTION(BlueprintPure, Category = "Armour")
 	float GetCurrentArmour() const { return CurrentArmour; }
@@ -39,11 +42,10 @@ public:
 	bool IsArmourFull() const { return CurrentArmour >= MaxArmour; }
 
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
-	
+
 	/** Highest armour the player can have. Shield pickups cannot go above this. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Armour", meta = (ClampMin = 0))
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Armour", meta = (ClampMin = 1))
 	float MaxArmour = 100.0f;
 
 	/** Armour at BeginPlay (clamped to MaxArmour). Lower it to make shield pickups matter. */
@@ -52,14 +54,9 @@ protected:
 
 	/** Armour left right now (runtime only). */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Armour")
-	float CurrentArmour;
+	float CurrentArmour = 0.0f;
 
 	/** Share of incoming damage the armour soaks up (0.5 = half). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Armour", meta = (ClampMin = 0, ClampMax = 1))
 	float DamageAbsorption = 0.5f;
-
-public:
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
 };

@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
 #include "ShooterCharacter.h"
+#include "ShooterArmourComponent.h"
 #include "ShooterBulletCounterUI.h"
 #include "TTT.h"
 #include "Widgets/Input/SVirtualJoystick.h"
@@ -155,11 +156,12 @@ void AShooterPlayerController::OnPawnDamaged(float LifePercent)
 	}
 }
 
-void AShooterPlayerController::OnArmourChanged(float currentArmour, float maxArmour)
+void AShooterPlayerController::OnArmourChanged(float CurrentArmour, float MaxArmour)
 {
 	if (IsValid(BulletCounterUI))
 	{
-		BulletCounterUI->BP_ArmourDamaged(currentArmour / maxArmour);
+		// Guard the division even though MaxArmour is clamped to >= 1 in the editor
+		BulletCounterUI->BP_ArmourDamaged(MaxArmour > 0.0f ? CurrentArmour / MaxArmour : 0.0f);
 	}
 }
 

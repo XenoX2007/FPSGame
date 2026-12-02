@@ -1,26 +1,29 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Enemy that the Behaviour Tree moves and fires; health lives in a UHealthComponent.
 
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Character.h"
 #include "ShooterWeaponHolder.h"
 #include "TTTCharacter.h"
 #include "EnemyCharacter.generated.h"
 
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSimplePawnDeathDelegate);
+
 class AShooterWeapon;
 class UHealthComponent;
+
+/**
+ * AI-controlled enemy. Reuses the Variant_Shooter weapon through IShooterWeaponHolder,
+ * dies when its HealthComponent reaches 0 and tells listeners (spawner) through OnPawnDeath.
+ */
 UCLASS()
-class TTT_API AEnemyCharacter : public ATTTCharacter , public IShooterWeaponHolder
+class TTT_API AEnemyCharacter : public ATTTCharacter, public IShooterWeaponHolder
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this character's properties
 	AEnemyCharacter();
-	
+
 	/** Health of the enemy (set Max Health on this component). The enemy dies when it reaches 0. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UHealthComponent> HealthComponent;
@@ -33,50 +36,41 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon", meta = (ClampMin = 0, Units = "cm"))
 	float DefaultAimDistance = 1000.0f;
 
-	UPROPERTY()
-	TObjectPtr<AShooterWeapon> Weapon;
-	
-	UPROPERTY()
-	TObjectPtr<AActor> CurrentAimTarget;
-	
-	void StartFiring(AActor* ActorToShoot);
-	void StopFiring();
-	
-	/** Fired once when HP reaches zero, just before the enemy is destroyed. Bind in the Blueprint for death VFX/SFX. */
+	/** Fired once when HP reaches zero, just before the enemy is destroyed (the spawner listens to respawn). */
 	UPROPERTY(BlueprintAssignable, Category = "Damage|Events")
 	FSimplePawnDeathDelegate OnPawnDeath;
-	
+
+	// Starts shooting at ActorToShoot (called by the Shoot BT task)
+	void StartFiring(AActor* ActorToShoot);
+
+	// Stops shooting and forgets the target (target lost, task aborted or death)
+	void StopFiring();
+
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
-	
-	virtual void AttachWeaponMeshes(AShooterWeapon* Weapon) override;
 
-	/** Plays the firing montage for the weapon */
-	virtual void PlayFiringMontage(UAnimMontage* Montage) override {};
+	//~Begin IShooterWeaponHolder interface
 
-	/** Applies weapon recoil to the owner */
-	virtual void AddWeaponRecoil(float Recoil) override {};
-
-	/** Updates the weapon's HUD with the current ammo count */
-	virtual void UpdateWeaponHUD(int32 CurrentAmmo, int32 MagazineSize) override{};
+	/** Attaches the weapon to the HandGrip_R socket */
+	virtual void AttachWeaponMeshes(AShooterWeapon* WeaponToAttach) override;
 
 	/** Calculates and returns the aim location for the weapon */
 	virtual FVector GetWeaponTargetLocation() override;
 
-	/** Gives a weapon of this class to the owner */
-	virtual void AddWeaponClass(const TSubclassOf<AShooterWeapon>& InWeaponClass) override{};
-
-	/** Activates the passed weapon */
-	virtual void OnWeaponActivated(AShooterWeapon* InWeapon) override{};
-
-	/** Deactivates the passed weapon */
-	virtual void OnWeaponDeactivated(AShooterWeapon* InWeapon) override{};
-
-	
 	/** Semi-auto weapons fire one shot per StartFiring; re-trigger while we still have a target */
 	virtual void OnSemiWeaponRefire() override;
 
+	// Not needed by an AI enemy (no animation montage, recoil, HUD or inventory)
+	virtual void PlayFiringMontage(UAnimMontage* Montage) override {}
+	virtual void AddWeaponRecoil(float Recoil) override {}
+	virtual void UpdateWeaponHUD(int32 CurrentAmmo, int32 MagazineSize) override {}
+	virtual void AddWeaponClass(const TSubclassOf<AShooterWeapon>& InWeaponClass) override {}
+	virtual void OnWeaponActivated(AShooterWeapon* InWeapon) override {}
+	virtual void OnWeaponDeactivated(AShooterWeapon* InWeapon) override {}
+
+	//~End IShooterWeaponHolder interface
+
 protected:
-	// Called when the game starts or when spawned
+	// Spawns and attaches WeaponClass
 	virtual void BeginPlay() override;
 
 	// Binds to the HealthComponent before BeginPlay
@@ -87,4 +81,13 @@ protected:
 	void HandleHealthDepleted(AActor* DeadActor);
 
 	void Die();
+
+private:
+	/** Weapon spawned from WeaponClass (it destroys itself when this enemy is destroyed) */
+	UPROPERTY()
+	TObjectPtr<AShooterWeapon> Weapon;
+
+	/** Actor currently being shot at; null when the enemy has no target */
+	UPROPERTY()
+	TObjectPtr<AActor> CurrentAimTarget;
 };

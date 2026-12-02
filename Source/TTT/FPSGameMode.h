@@ -1,4 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
+﻿// Time-attack rules: countdown, collectible count, win/loss and the Pre-Game / In-Game / Post-Game phases.
 
 #pragma once
 
@@ -6,9 +6,6 @@
 #include "GameFramework/GameMode.h"
 #include "FPSGameMode.generated.h"
 
-/**
- * 
- */
 class ACollectiblePickup;
 class AShooterCharacter;
 
@@ -27,15 +24,18 @@ enum class EGamePhase : uint8
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGamePhaseChangedDelegate, EGamePhase, NewPhase);
 
+/**
+ * The single source of truth for a round. Owns the countdown and the collectible count,
+ * decides win/loss and broadcasts every change as a delegate; Blueprints only listen and present.
+ */
 UCLASS()
-
 class TTT_API AFPSGameMode : public AGameMode
 {
 	GENERATED_BODY()
-	
-	
+
 public:
 	AFPSGameMode();
+
 	/** How long the player has to collect every item, in seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Timer", meta = (ClampMin = 1, Units = "s"))
 	float GameDuration = 60.0f;
@@ -51,8 +51,8 @@ public:
 	/** Fired every second with the time left. Bind this in the HUD to show the countdown. */
 	UPROPERTY(BlueprintAssignable, Category = "Timer|Events")
 	FOnTimerUpdatedDelegate OnTimerUpdated;
-	
-	// Loss condition when the timer hits 0 (C++ only: Blueprint must not end the round itself)
+
+	// Ends the round as a loss (timer reached 0 or the player died). C++ only: Blueprint must not end the round itself
 	void HandleGameLoss();
 
 	/** Seconds between the round ending and the game pausing, so death/win sounds and effects can finish. 0 = pause at once. */

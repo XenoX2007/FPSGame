@@ -1,79 +1,51 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
+﻿// Armour that soaks up part of incoming damage before it reaches health; refilled by shield pickups.
 
 #include "ShooterArmourComponent.h"
 
-#include "ShooterCharacter.h"		
-
-
-// Sets default values for this component's properties
 UShooterArmourComponent::UShooterArmourComponent()
 {
-	// CurrentArmour is set in BeginPlay, after Blueprint defaults (MaxArmour/StartingArmour) are applied
-	CurrentArmour = 0.0f;
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
-	PrimaryComponentTick.bCanEverTick = false; // event-driven, nothing to do per frame
-
-	// ...
+	// Event-driven: armour only changes on damage or pickup, never per frame
+	PrimaryComponentTick.bCanEverTick = false;
 }
 
-
-// Called when the game starts
 void UShooterArmourComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// Blueprint defaults (MaxArmour/StartingArmour) are applied after the constructor, so read them here
 	CurrentArmour = FMath::Clamp(StartingArmour, 0.0f, MaxArmour);
 	OnArmourChanged.Broadcast(CurrentArmour, MaxArmour);
-
-	// ...
-	
 }
 
-
-// Called every frame
-void UShooterArmourComponent::TickComponent(float DeltaTime, ELevelTick TickType,
-                                            FActorComponentTickFunction* ThisTickFunction)
+void UShooterArmourComponent::AddArmour(float Amount)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	// ...
-}
-
-void UShooterArmourComponent::AddArmour(float amount)
-{
-	CurrentArmour = FMath::Clamp(CurrentArmour + amount, 0.0f, MaxArmour);
+	CurrentArmour = FMath::Clamp(CurrentArmour + Amount, 0.0f, MaxArmour);
 	OnArmourChanged.Broadcast(CurrentArmour, MaxArmour);
 }
 
-float UShooterArmourComponent::MitigateDamage(float incomingDamage)
+float UShooterArmourComponent::MitigateDamage(float IncomingDamage)
 {
+	// No armour left: all damage goes to health
 	if (CurrentArmour <= 0.0f)
 	{
-		return incomingDamage; // if no armour left,all damage gets returned
+		return IncomingDamage;
 	}
-	
-	//Calculate how much damage the armour absorbs
-	float DamageToArmour = incomingDamage * DamageAbsorption;
-	float RemainingDamage = incomingDamage - DamageToArmour;
-	
+
+	// Armour takes its share, health takes the rest
+	const float DamageToArmour = IncomingDamage * DamageAbsorption;
+	float RemainingDamage = IncomingDamage - DamageToArmour;
+
 	if (CurrentArmour >= DamageToArmour)
 	{
-		//Armour absorbs the damage completely
 		CurrentArmour -= DamageToArmour;
-		
 	}
 	else
 	{
-		//Armour breaks, extra damage goes through
-		float ExtraDamageToHealth = (DamageToArmour - CurrentArmour);
+		// Armour breaks: the part it could not absorb also goes to health
+		RemainingDamage += DamageToArmour - CurrentArmour;
 		CurrentArmour = 0.0f;
-		RemainingDamage += ExtraDamageToHealth;
 	}
-	
+
 	OnArmourChanged.Broadcast(CurrentArmour, MaxArmour);
-	
 	return RemainingDamage;
 }
-

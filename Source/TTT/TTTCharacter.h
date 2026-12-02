@@ -4,17 +4,13 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include "Logging/LogMacros.h"
 #include "TTTCharacter.generated.h"
-
 
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
 struct FInputActionValue;
-
-DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDashedDelegate);
 
@@ -72,12 +68,8 @@ private:
 	// Cooldown timer callback
 	void ResetDash();
 
-protected:
-
-	
 public:
 	ATTTCharacter();
-	
 
 protected:
 

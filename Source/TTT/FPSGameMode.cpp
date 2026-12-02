@@ -1,5 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
+﻿// Time-attack rules: countdown, collectible count, win/loss and the Pre-Game / In-Game / Post-Game phases.
 
 #include "FPSGameMode.h"
 
@@ -9,13 +8,10 @@
 #include "ShooterCharacter.h"
 #include "Kismet/GameplayStatics.h"
 
-
 AFPSGameMode::AFPSGameMode()
 {
 	// Single source of truth: start value comes from GameDuration (re-applied in BeginPlay for Blueprint overrides)
 	RemainingTime = GameDuration;
-	
-	
 }
 
 void AFPSGameMode::BeginPlay()
@@ -171,15 +167,12 @@ void AFPSGameMode::UpdateTimer()
 	{
 		// Clamp so a fractional GameDuration (e.g. 2.5) never broadcasts a negative time
 		RemainingTime = FMath::Max(RemainingTime - 1.0f, 0.0f);
-		// Broadcast the updated time to any listeners (like your UI)
+		// Observer: the HUD listens and redraws the countdown
 		OnTimerUpdated.Broadcast(RemainingTime);
-		
+
 		if (RemainingTime <= 0.0f)
 		{
-			//Stop the timer from ticking further
-			GetWorldTimerManager().ClearTimer(CountdownTimerHandle);
-			
-			//Trigger the loss condition
+			// HandleGameLoss also clears the countdown timer
 			HandleGameLoss();
 		}
 	}

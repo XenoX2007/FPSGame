@@ -5,10 +5,10 @@
 #include "CoreMinimal.h"
 #include "TTTCharacter.h"
 #include "ShooterWeaponHolder.h"
-#include "ShooterArmourComponent.h"
 #include "ShooterCharacter.generated.h"
 
 class AShooterWeapon;
+class UShooterArmourComponent;
 class UInputAction;
 class UInputComponent;
 class UPawnNoiseEmitterComponent;

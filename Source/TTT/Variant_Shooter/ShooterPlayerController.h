@@ -87,9 +87,10 @@ protected:
 	/** Called when the possessed pawn is damaged */
 	UFUNCTION()
 	void OnPawnDamaged(float LifePercent);
-	
+
+	/** Called when the possessed pawn's armour changes; forwards the percentage to the HUD */
 	UFUNCTION()
-	void OnArmourChanged(float currentArmour, float maxArmour);
+	void OnArmourChanged(float CurrentArmour, float MaxArmour);
 
 	/** Returns true if the player should use UMG touch controls */
 	bool ShouldUseTouchControls() const;

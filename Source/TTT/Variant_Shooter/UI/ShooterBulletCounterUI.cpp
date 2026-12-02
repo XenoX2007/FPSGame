@@ -12,8 +12,10 @@ void UShooterBulletCounterUI::NativeConstruct()
 	
 	if (AFPSGameMode* GameMode = Cast<AFPSGameMode>(UGameplayStatics::GetGameMode(GetWorld())))
 	{
-		GameMode->OnTimerUpdated.AddDynamic(this, &UShooterBulletCounterUI::HandleTimerUpdated);
-		
+		// Unique: NativeConstruct runs again if the widget is re-added to the viewport
+		GameMode->OnTimerUpdated.AddUniqueDynamic(this, &UShooterBulletCounterUI::HandleTimerUpdated);
+
+		// Show the current value straight away instead of waiting for the next tick
 		HandleTimerUpdated(GameMode->RemainingTime);
 	}
 }
@@ -22,9 +24,6 @@ void UShooterBulletCounterUI::HandleTimerUpdated(float RemainingTime)
 {
 	if (TimerText)
 	{
-		int Seconds = FMath::CeilToInt(RemainingTime);
-		FString TimeString = FString::FromInt(Seconds);
-		
-		TimerText->SetText(FText::FromString(TimeString));
+		TimerText->SetText(FText::FromString(FString::FromInt(FMath::CeilToInt(RemainingTime))));
 	}
 }

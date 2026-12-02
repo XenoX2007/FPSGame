@@ -1,5 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
+﻿// AI controller for AEnemyCharacter: sight perception writes the Blackboard, the Behaviour Tree acts on it.
 
 #include "TestAIController.h"
 #include "Perception/AIPerceptionComponent.h"
@@ -8,8 +7,6 @@
 #include "BehaviorTree/BlackboardComponent.h"
 #include "EnemyCharacter.h"
 
-
-// Sets default values
 ATestAIController::ATestAIController()
 {
 	// Perception and the Behaviour Tree are event-driven: nothing to do every frame
@@ -23,10 +20,10 @@ ATestAIController::ATestAIController()
 	SightConfig->DetectionByAffiliation.bDetectEnemies = true;
 	SightConfig->DetectionByAffiliation.bDetectFriendlies = true;
 	SightConfig->DetectionByAffiliation.bDetectNeutrals = true;
-	
+
 	AIPerceptionComp->ConfigureSense(*SightConfig);
 	AIPerceptionComp->SetDominantSense(SightConfig->GetSenseImplementation());
-		
+
 	AIPerceptionComp->OnTargetPerceptionUpdated.AddDynamic(this, &ATestAIController::OnTargetPerceptionUpdated);
 }
 
@@ -45,16 +42,12 @@ void ATestAIController::BeginPlay()
 void ATestAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
-	
+
 	if (BehaviorTreeAsset)
 	{
-		
 		RunBehaviorTree(BehaviorTreeAsset);
 	}
 }
-
-// Called when the game starts or when spawned
-
 
 void ATestAIController::OnTargetPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {

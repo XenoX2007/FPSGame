@@ -1,5 +1,4 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
+// Enemy that the Behaviour Tree moves and fires; health lives in a UHealthComponent.
 
 #include "EnemyCharacter.h"
 
@@ -8,8 +7,6 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
-
-// Sets default values
 AEnemyCharacter::AEnemyCharacter()
 {
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -52,7 +49,7 @@ void AEnemyCharacter::StopFiring()
 
 void AEnemyCharacter::OnSemiWeaponRefire()
 {
-	// Same idea as AShooterNPC: keep shooting until StopFiring clears the target
+	// Keep shooting until StopFiring clears the target
 	if (Weapon && IsValid(CurrentAimTarget))
 	{
 		Weapon->StartFiring();
@@ -72,7 +69,7 @@ void AEnemyCharacter::AttachWeaponMeshes(AShooterWeapon* WeaponToAttach)
 {
 	const FAttachmentTransformRules AttachmentRule(EAttachmentRule::SnapToTarget, true);
 	WeaponToAttach->AttachToActor(this, AttachmentRule);
-	WeaponToAttach->GetThirdPersonMesh()->AttachToComponent(GetMesh(),AttachmentRule, FName("HandGrip_R"));
+	WeaponToAttach->GetThirdPersonMesh()->AttachToComponent(GetMesh(), AttachmentRule, FName("HandGrip_R"));
 }
 
 FVector AEnemyCharacter::GetWeaponTargetLocation()
@@ -85,8 +82,6 @@ FVector AEnemyCharacter::GetWeaponTargetLocation()
 	return GetActorLocation() + (GetActorForwardVector() * DefaultAimDistance);
 }
 
-
-// Called when the game starts or when spawned
 void AEnemyCharacter::BeginPlay()
 {
 	// HealthComponent resets its own health in its BeginPlay (inside Super)
@@ -98,26 +93,18 @@ void AEnemyCharacter::BeginPlay()
 		SpawnParams.Owner = this;
 		SpawnParams.Instigator = this;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		
+
+		// The weapon's own BeginPlay calls back AttachWeaponMeshes (IShooterWeaponHolder), so no attach here
 		Weapon = GetWorld()->SpawnActor<AShooterWeapon>(WeaponClass, GetActorTransform(), SpawnParams);
-		if (Weapon)
-		{
-			FAttachmentTransformRules AttachmentRule(EAttachmentRule::SnapToTarget, true);
-			Weapon->AttachToActor(this, AttachmentRule);
-			
-			Weapon->GetThirdPersonMesh()->AttachToComponent(GetMesh(),AttachmentRule, FName("HandGrip_R"));
-		}
 	}
-	
 }
 
 void AEnemyCharacter::Die()
 {
 	StopFiring();
 	OnPawnDeath.Broadcast();
-	
+
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	GetCharacterMovement()->StopMovementImmediately();
 	Destroy();
 }
-

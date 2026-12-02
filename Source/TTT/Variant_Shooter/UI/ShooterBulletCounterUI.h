@@ -17,9 +17,10 @@ class TTT_API UShooterBulletCounterUI : public UUserWidget
 	GENERATED_BODY()
 	
 public:
-	// Called when the widget is initialized and added to the viewport 
+	/** Subscribes to the GameMode's countdown when the widget is added to the viewport */
 	virtual void NativeConstruct() override;
-	
+
+	/** Shows the remaining time, rounded up to whole seconds */
 	UFUNCTION()
 	void HandleTimerUpdated(float RemainingTime);
 
@@ -31,11 +32,12 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="Shooter", meta=(DisplayName = "Damaged"))
 	void BP_Damaged(float LifePercent);
 	
-	UFUNCTION(BlueprintImplementableEvent, Category="Shooter", meta=(DisplayName = "AmourDamaged"))
+	/** Allows Blueprint to update the armour bar (0..1) when armour changes */
+	UFUNCTION(BlueprintImplementableEvent, Category="Shooter", meta=(DisplayName = "ArmourDamaged"))
 	void BP_ArmourDamaged(float ArmourPercent);
-	
-	
+
 protected:
+	/** Countdown text; the Blueprint widget must contain a Text Block named TimerText */
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> TimerText;
 };
