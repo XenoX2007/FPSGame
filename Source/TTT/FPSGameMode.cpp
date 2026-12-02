@@ -62,6 +62,24 @@ void AFPSGameMode::HandleGameWin()
 
 	OnGameWon.Broadcast();
 
+	SchedulePauseAfterRoundEnd();
+}
+
+void AFPSGameMode::SchedulePauseAfterRoundEnd()
+{
+	// Pausing stops every world sound and effect, so wait until the death/win cues have played
+	if (EndPauseDelay > 0.0f)
+	{
+		GetWorldTimerManager().SetTimer(EndPauseTimerHandle, this, &AFPSGameMode::PauseGame, EndPauseDelay, false);
+	}
+	else
+	{
+		PauseGame();
+	}
+}
+
+void AFPSGameMode::PauseGame()
+{
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->SetPause(true);
@@ -89,6 +107,12 @@ void AFPSGameMode::HandlePlayerDeath(AShooterCharacter* DeadCharacter)
 
 	bPlayerDied = true;
 	HandleGameLoss();
+}
+
+bool AFPSGameMode::IsEndPausePending() const
+{
+	// TimerExists also covers a timer set this frame (still "pending" in the timer manager)
+	return GetWorldTimerManager().TimerExists(EndPauseTimerHandle);
 }
 
 void AFPSGameMode::RestartRound()
@@ -174,10 +198,5 @@ void AFPSGameMode::HandleGameLoss()
 	UE_LOG(LogTTT, Log, TEXT("Game Over - %s"), bPlayerDied ? TEXT("player died") : TEXT("time ran out"));
 	OnGameLost.Broadcast();
 
-	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	if (PC)
-	{
-		PC->SetPause(true);
-		
-	}
+	SchedulePauseAfterRoundEnd();
 }

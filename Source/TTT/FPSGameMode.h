@@ -55,6 +55,13 @@ public:
 	// Loss condition when the timer hits 0 (C++ only: Blueprint must not end the round itself)
 	void HandleGameLoss();
 
+	/** Seconds between the round ending and the game pausing, so death/win sounds and effects can finish. 0 = pause at once. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Game State", meta = (ClampMin = 0, Units = "s"))
+	float EndPauseDelay = 1.5f;
+
+	// True while the round has ended but the delayed pause has not happened yet
+	bool IsEndPausePending() const;
+
 	/** True once the player pressed Start; the match waits until then (runtime only). */
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Game State")
 	bool bManualStartRequested = false;
@@ -117,6 +124,7 @@ public:
 	void SetGamePhase(EGamePhase NewPhase);
 
 	FTimerHandle CountdownTimerHandle;
+	FTimerHandle EndPauseTimerHandle;
 
 	int32 TotalCollectibles = 0;
 	int32 CollectedCount = 0;
@@ -130,6 +138,10 @@ public:
 
 	// Win condition: all collectibles collected before the timer ran out
 	void HandleGameWin();
+
+	// Pauses after EndPauseDelay (or at once when it is 0); shared by win and loss
+	void SchedulePauseAfterRoundEnd();
+	void PauseGame();
 
 	// Bound to the player's AShooterCharacter::OnDeath: dying is a loss
 	UFUNCTION()

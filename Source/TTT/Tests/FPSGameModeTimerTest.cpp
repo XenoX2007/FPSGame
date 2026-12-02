@@ -408,6 +408,67 @@ bool FTTTGameModeDeathAfterWinTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ---- Delayed pause: the round ends at once, the game pauses EndPauseDelay seconds later ----
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTEndPauseAfterDeathTest, "TTT.GameMode.EndPause.DelayedAfterPlayerDeath",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FTTTEndPauseAfterDeathTest::RunTest(const FString& Parameters)
+{
+	FTestWorldWrapper Wrapper;
+	if (!Wrapper.CreateTestWorld(EWorldType::Game) || !Wrapper.BeginPlayInTestWorld())
+	{
+		Wrapper.ForwardErrorMessages(this);
+		return false;
+	}
+
+	UWorld* World = Wrapper.GetTestWorld();
+	TTTTimerTest::SpawnCollectibles(World, 1);
+	AFPSGameMode* GameMode = TTTTimerTest::SpawnGameMode(World, 10.0f, /*bStartMatch*/ true);
+	AShooterCharacter* Player = TTTTimerTest::SpawnPlayer(*this, World);
+	if (!TestNotNull(TEXT("GameMode spawned"), GameMode) || !TestNotNull(TEXT("Player spawned"), Player)) return false;
+	GameMode->SetPlayerDefaults(Player);
+	GameMode->EndPauseDelay = 1.5f;
+
+	TTTTimerTest::Kill(Player);
+	// Result is decided at once (UI reacts immediately), only the pause waits
+	TestEqual(TEXT("Phase is Post-Game right after death"), GameMode->GetGamePhase(), EGamePhase::PostGame);
+	TestTrue(TEXT("Pause is pending so the death cue can play"), GameMode->IsEndPausePending());
+
+	TTTTimerTest::TickSeconds(Wrapper, 2);
+	TestFalse(TEXT("Pause happened after the delay"), GameMode->IsEndPausePending());
+
+	Wrapper.EndPlayInTestWorld();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTEndPauseAfterWinTest, "TTT.GameMode.EndPause.DelayedAfterWin",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FTTTEndPauseAfterWinTest::RunTest(const FString& Parameters)
+{
+	FTestWorldWrapper Wrapper;
+	if (!Wrapper.CreateTestWorld(EWorldType::Game) || !Wrapper.BeginPlayInTestWorld())
+	{
+		Wrapper.ForwardErrorMessages(this);
+		return false;
+	}
+
+	UWorld* World = Wrapper.GetTestWorld();
+	TArray<ACollectiblePickup*> Items = TTTTimerTest::SpawnCollectibles(World, 1);
+	AFPSGameMode* GameMode = TTTTimerTest::SpawnGameMode(World, 10.0f, /*bStartMatch*/ true);
+	if (!TestNotNull(TEXT("GameMode spawned"), GameMode)) return false;
+	GameMode->EndPauseDelay = 1.5f;
+
+	Items[0]->OnCollected.Broadcast(Items[0]);
+	TestTrue(TEXT("Player won"), GameMode->bPlayerWon);
+	TestTrue(TEXT("Pause is pending after the win"), GameMode->IsEndPausePending());
+
+	TTTTimerTest::TickSeconds(Wrapper, 2);
+	TestFalse(TEXT("Pause happened after the delay"), GameMode->IsEndPausePending());
+
+	Wrapper.EndPlayInTestWorld();
+	return true;
+}
+
 // ---- Game phases: Pre-Game -> In-Game -> Post-Game, owned by the GameMode ----
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTPhaseStartsInPreGameTest, "TTT.GameMode.Phase.StartsInPreGame",
