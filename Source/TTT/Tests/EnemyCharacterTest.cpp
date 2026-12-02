@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "Engine/DamageEvents.h"
 #include "EnemyCharacter.h"
+#include "EnemyTestUtils.h"
 #include "HealthComponent.h"
 
 #if WITH_AUTOMATION_TESTS
@@ -17,6 +18,7 @@ namespace TTTEnemyTest
 	// the same way a Blueprint child's default value is applied.
 	AEnemyCharacter* SpawnEnemy(FAutomationTestBase& Test, UWorld* World, float MaxHealth)
 	{
+		TTTEnemyTestUtils::ExpectBareEnemyMeshWarning(Test);
 		AEnemyCharacter* Enemy = World->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(),
 			FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 		if (!Test.TestNotNull(TEXT("Enemy spawned"), Enemy)) return nullptr;

@@ -10,6 +10,7 @@
 #include "Perception/AISense_Sight.h"
 #include "TestAIController.h"
 #include "EnemyCharacter.h"
+#include "EnemyTestUtils.h"
 
 #if WITH_AUTOMATION_TESTS
 
@@ -115,6 +116,7 @@ bool FTTTEnemyAimDistanceTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	TTTEnemyTestUtils::ExpectBareEnemyMeshWarning(*this);
 	AEnemyCharacter* Enemy = Wrapper.GetTestWorld()->SpawnActorDeferred<AEnemyCharacter>(AEnemyCharacter::StaticClass(),
 		FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!TestNotNull(TEXT("Enemy spawned"), Enemy)) return false;

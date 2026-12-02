@@ -10,6 +10,7 @@
 #include "TimerManager.h"
 #include "ShooterNPCSpawner.h"
 #include "EnemyCharacter.h"
+#include "EnemyTestUtils.h"
 
 #if WITH_AUTOMATION_TESTS
 
@@ -61,6 +62,7 @@ bool FTTTSpawnerRespawnsTest::RunTest(const FString& Parameters)
 	}
 	UWorld* World = Wrapper.GetTestWorld();
 
+	TTTEnemyTestUtils::ExpectBareEnemyMeshWarning(*this);
 	AShooterNPCSpawner* Spawner = World->SpawnActorDeferred<AShooterNPCSpawner>(AShooterNPCSpawner::StaticClass(), FTransform::Identity);
 	if (!TestNotNull(TEXT("Spawner spawned"), Spawner)) return false;
 	TTTSpawnerTest::SetSpawnerValues(Spawner, /*SpawnCount*/ 2);

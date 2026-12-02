@@ -10,6 +10,7 @@
 #include "FeedbackTestRecorder.h"
 #include "HealthComponent.h"
 #include "EnemyCharacter.h"
+#include "EnemyTestUtils.h"
 #include "ShooterCharacter.h"
 
 #if WITH_AUTOMATION_TESTS
@@ -46,6 +47,7 @@ bool FTTTFeedbackHitTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	TTTEnemyTestUtils::ExpectBareEnemyMeshWarning(*this);
 	AEnemyCharacter* Enemy = TTTFeedbackTest::SpawnEnemy(Wrapper.GetTestWorld());
 	if (!TestNotNull(TEXT("Enemy spawned"), Enemy)) return false;
 	UHealthComponent* Health = Enemy->FindComponentByClass<UHealthComponent>();
@@ -78,6 +80,7 @@ bool FTTTFeedbackDeathTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
+	TTTEnemyTestUtils::ExpectBareEnemyMeshWarning(*this);
 	AEnemyCharacter* Enemy = TTTFeedbackTest::SpawnEnemy(Wrapper.GetTestWorld());
 	if (!TestNotNull(TEXT("Enemy spawned"), Enemy)) return false;
 	UHealthComponent* Health = Enemy->FindComponentByClass<UHealthComponent>();
