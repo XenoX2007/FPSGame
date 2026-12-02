@@ -37,8 +37,8 @@ public:
 	void BP_ArmourDamaged(float ArmourPercent);
 
 protected:
-	/** Countdown text; the Blueprint widget must contain a Text Block named TimerText */
-	UPROPERTY(meta = (BindWidget))
+	/** Countdown text; the Blueprint widget must contain a Text Block named TimerText. Readable in the graph for styling (e.g. low-time colour). */
+	UPROPERTY(BlueprintReadOnly, Category = "Timer", meta = (BindWidget))
 	TObjectPtr<UTextBlock> TimerText;
 };
 

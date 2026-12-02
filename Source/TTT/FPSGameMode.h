@@ -52,6 +52,14 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Timer|Events")
 	FOnTimerUpdatedDelegate OnTimerUpdated;
 
+	/** When this many seconds (or fewer) are left, OnLowTimeWarning fires every second. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Timer", meta = (ClampMin = 0, Units = "s"))
+	float LowTimeThreshold = 10.0f;
+
+	/** Fired every second while 0 < time left <= Low Time Threshold. Bind this in the HUD for a warning (red text, tick sound). */
+	UPROPERTY(BlueprintAssignable, Category = "Timer|Events")
+	FOnTimerUpdatedDelegate OnLowTimeWarning;
+
 	// Ends the round as a loss (timer reached 0 or the player died). C++ only: Blueprint must not end the round itself
 	void HandleGameLoss();
 

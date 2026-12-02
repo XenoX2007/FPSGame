@@ -170,6 +170,12 @@ void AFPSGameMode::UpdateTimer()
 		// Observer: the HUD listens and redraws the countdown
 		OnTimerUpdated.Broadcast(RemainingTime);
 
+		// The rule "time is nearly up" lives here; the HUD only decides how the warning looks/sounds
+		if (RemainingTime > 0.0f && RemainingTime <= LowTimeThreshold)
+		{
+			OnLowTimeWarning.Broadcast(RemainingTime);
+		}
+
 		if (RemainingTime <= 0.0f)
 		{
 			// HandleGameLoss also clears the countdown timer

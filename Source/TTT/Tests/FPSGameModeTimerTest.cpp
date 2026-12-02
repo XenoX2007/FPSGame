@@ -10,6 +10,7 @@
 #include "CollectiblePickup.h"
 #include "ShooterCharacter.h"
 #include "Engine/DamageEvents.h"
+#include "TimerTestRecorder.h"
 
 #if WITH_AUTOMATION_TESTS
 
@@ -145,6 +146,45 @@ bool FTTTTimerNeverNegativeTest::RunTest(const FString& Parameters)
 }
 
 // ---- Game state: the match (and its timer) must wait for the Start button ----
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTTimerLowTimeWarningTest, "TTT.Timer.LowTimeWarningBroadcastsUnderThreshold",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FTTTTimerLowTimeWarningTest::RunTest(const FString& Parameters)
+{
+	FTestWorldWrapper Wrapper;
+	if (!Wrapper.CreateTestWorld(EWorldType::Game) || !Wrapper.BeginPlayInTestWorld())
+	{
+		Wrapper.ForwardErrorMessages(this);
+		return false;
+	}
+
+	AFPSGameMode* GameMode = TTTTimerTest::SpawnGameMode(Wrapper.GetTestWorld(), 13.0f);
+	if (!TestNotNull(TEXT("GameMode spawned"), GameMode)) return false;
+	GameMode->LowTimeThreshold = 10.0f;
+
+	UTimerTestRecorder* Recorder = NewObject<UTimerTestRecorder>();
+	GameMode->OnLowTimeWarning.AddDynamic(Recorder, &UTimerTestRecorder::Record);
+
+	// 13 -> 12 -> 11: still above the threshold, no warning yet
+	TTTTimerTest::TickSeconds(Wrapper, 2);
+	TestEqual(TEXT("No warning above the threshold"), Recorder->Values.Num(), 0);
+
+	// 10 ... 1: one warning per second, carrying the time left
+	TTTTimerTest::TickSeconds(Wrapper, 10);
+	if (TestEqual(TEXT("One warning per second from 10 down to 1"), Recorder->Values.Num(), 10))
+	{
+		TestEqual(TEXT("First warning at 10"), Recorder->Values[0], 10.0f);
+		TestEqual(TEXT("Last warning at 1"), Recorder->Values.Last(), 1.0f);
+	}
+
+	// 0: the round is lost, so no extra warning
+	TTTTimerTest::TickSeconds(Wrapper, 1);
+	TestEqual(TEXT("No warning at 0 (round already lost)"), Recorder->Values.Num(), 10);
+	TestTrue(TEXT("Round over"), GameMode->bIsRoundOver);
+
+	Wrapper.EndPlayInTestWorld();
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTGameStateTimerWaitsForStartTest, "TTT.GameState.TimerWaitsForStartGameMatch",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
