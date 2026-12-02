@@ -62,6 +62,9 @@ bool APickupBase::TryPickup(AActor* Other)
 	{
 		GetWorld()->GetTimerManager().SetTimer(RespawnTimer, this, &APickupBase::RespawnPickup, RespawnTime, false);
 	}
+
+	// Observer: C++ only reports the pickup; the Blueprint child decides how it sounds/looks
+	OnPickedUp.Broadcast(this, Other);
 	return true;
 }
 

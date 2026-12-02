@@ -13,6 +13,7 @@
 #include "ShieldPickup.h"
 #include "CollectiblePickup.h"
 #include "HealthComponent.h"
+#include "PickupTestRecorder.h"
 
 #if WITH_AUTOMATION_TESTS
 
@@ -267,6 +268,36 @@ bool FTTTCollectibleIgnoresTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Null actor"), Pickup->TryPickup(nullptr));
 	TestFalse(TEXT("Non-player actor (e.g. enemy, prop)"), Pickup->TryPickup(Rock));
 	TestTrue(TEXT("Stays available"), Pickup->IsAvailable());
+	return true;
+}
+
+// ---------------------------------------------------------------- OnPickedUp event (Blueprint feedback hook)
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTTTPickupBroadcastTest, "TTT.Pickup.BroadcastsOnPickedUpOnlyWhenConsumed",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FTTTPickupBroadcastTest::RunTest(const FString& Parameters)
+{
+	TTTPickupTest::FFixture F;
+	if (!F.Setup(*this)) return false;
+	AHealthPickup* Pickup = F.SpawnPickup<AHealthPickup>();
+	if (!TestNotNull(TEXT("Pickup"), Pickup)) return false;
+
+	UPickupTestRecorder* Recorder = NewObject<UPickupTestRecorder>();
+	Pickup->OnPickedUp.AddDynamic(Recorder, &UPickupTestRecorder::Record);
+
+	// Full HP: the pickup has no effect, so no feedback should play
+	Pickup->TryPickup(F.Character);
+	TestEqual(TEXT("No event when the pickup is not consumed"), Recorder->Count, 0);
+
+	F.Damage(200.0f);
+	Pickup->TryPickup(F.Character);
+	TestEqual(TEXT("One event when consumed"), Recorder->Count, 1);
+	TestTrue(TEXT("Event passes the pickup"), Recorder->LastPickup == Pickup);
+	TestTrue(TEXT("Event passes the collector"), Recorder->LastCollector == F.Character);
+
+	// Already consumed (hidden, waiting to respawn): touching it again must not replay the sound
+	Pickup->TryPickup(F.Character);
+	TestEqual(TEXT("No event while consumed"), Recorder->Count, 1);
 	return true;
 }
 

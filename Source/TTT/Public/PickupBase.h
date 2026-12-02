@@ -9,6 +9,9 @@
 class USphereComponent;
 class UStaticMeshComponent;
 class UPrimitiveComponent;
+class APickupBase;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnPickedUpDelegate, APickupBase*, Pickup, AActor*, Collector);
 
 /**
  * Handles everything pickups have in common: overlap sphere, mesh, consume -> hide -> respawn.
@@ -39,6 +42,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category="Pickup")
 	float GetRespawnTime() const { return RespawnTime; }
+
+	/** Fired once each time the pickup is actually used (not when it had no effect). Bind in the Blueprint child to play the pickup sound/VFX. */
+	UPROPERTY(BlueprintAssignable, Category="Pickup|Events")
+	FOnPickedUpDelegate OnPickedUp;
 
 protected:
 	/** Time to wait before respawning this pickup */
