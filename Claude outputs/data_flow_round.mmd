@@ -1,0 +1,27 @@
+sequenceDiagram
+autonumber
+participant M as WBP_StartMenu (BP)
+participant GM as AFPSGameMode (C++)
+participant C as ACollectiblePickup (C++)
+participant P as AShooterCharacter (C++)
+participant UI as UI listeners (BP)
+Note over GM: Pre-Game: waits for Start
+M->>GM: StartGameMatch()
+GM->>GM: SetGamePhase(InGame) → StartMatch() + 1 s looping timer
+GM-->>UI: OnGamePhaseChanged(InGame)
+loop every 1 s
+  GM->>GM: UpdateTimer()
+  GM-->>UI: OnTimerUpdated(RemainingTime)
+end
+C-->>GM: OnCollected(Pickup)
+GM->>GM: HandleCollectibleCollected()
+GM-->>UI: OnCollectibleProgress(Collected, Total)
+alt last collectible collected
+  GM->>GM: HandleGameWin() → SetGamePhase(PostGame)
+  GM-->>UI: OnGamePhaseChanged(PostGame), OnGameWon
+else timer reaches 0, or player dies
+  P-->>GM: OnDeath (player death only)
+  GM->>GM: HandleGameLoss() → SetGamePhase(PostGame)
+  GM-->>UI: OnGamePhaseChanged(PostGame), OnGameLost
+end
+M->>GM: RestartRound() → level reloads

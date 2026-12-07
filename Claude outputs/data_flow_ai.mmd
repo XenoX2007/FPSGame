@@ -1,0 +1,25 @@
+sequenceDiagram
+autonumber
+participant P as AIPerceptionComponent
+participant C as ATestAIController (C++)
+participant BB as Blackboard (BB_SimpleEnemy)
+participant BT as Behaviour Tree (BT_SimpleEnemy)
+participant T as UBTTask_Shoot (C++)
+participant E as AEnemyCharacter (C++)
+participant S as AShooterNPCSpawner (C++)
+P-->>C: OnTargetPerceptionUpdated(Actor, Stimulus)
+alt player-controlled pawn seen
+  C->>BB: SetValueAsObject(TargetActor)
+  C->>C: SetFocus(Actor)
+  BB-->>BT: TargetActor set → chase/shoot branch
+  BT->>BT: Move To TargetActor
+  BT->>T: ExecuteTask
+  T->>E: StartFiring(TargetActor)
+else sight lost
+  C->>BB: ClearValue(TargetActor)
+  C->>E: StopFiring()
+  BB-->>BT: TargetActor not set → Wait
+end
+E->>E: health 0 → OnHealthDepleted → Die()
+E-->>S: OnPawnDeath
+S->>S: OnNPCDied() → SpawnNPC() after RespawnDelay
